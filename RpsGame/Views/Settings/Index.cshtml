@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Settings";
+}
+
+<section class="gb-screen">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="mb-0" style="font-size: 14px;">MOVE CONFIG</h1>
+        <a asp-controller="Game" asp-action="Index" class="gb-btn-retro">◄ BACK</a>
+    </div>
+
+    <p style="font-size: 9px;" class="mb-3">
+        DRAG TO REORDER. EACH MOVE BEATS THE PREVIOUS (N-1)/2 MOVES AND LOSES TO THE NEXT (N-1)/2.
+    </p>
+
+    <div class="row g-3">
+        <!-- Left column: Editable sortable move list -->
+        <div class="col-12 col-md-7">
+            <div class="gb-box" style="min-height: auto;">
+                <ul id="move-list" class="gb-settings-list mb-3"></ul>
+
+                <div id="validation-error" class="gb-validation-msg mb-3 d-none"></div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button id="btn-add-move" type="button" class="gb-btn-retro">+ ADD MOVE</button>
+                    <button id="btn-reset-moves" type="button" class="gb-btn-retro">RESET</button>
+                    <button id="btn-save-moves" type="button" class="gb-btn-retro gb-btn-primary-retro ms-auto">SAVE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column: Live rules preview -->
+        <div class="col-12 col-md-5">
+            <div class="gb-box" style="min-height: auto;">
+                <div class="mb-2" style="font-size: 10px;">RULES PREVIEW</div>
+                <div id="preview-meta" class="mb-2" style="font-size: 8px;"></div>
+                <ul id="rules-preview" class="gb-preview-list"></ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="~/js/settings.js" asp-append-version="true"></script>
+}
