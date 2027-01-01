@@ -70,6 +70,20 @@
             </div>
         </div>
     </div>
+    <!-- Fairness / HMAC Verification Strip -->
+    <div id="verify-panel" class="gb-box mt-2 d-none" style="min-height: auto; font-size: 9px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span>FAIRNESS PROOF (HMAC-SHA256)</span>
+            <div class="d-flex gap-2">
+                <button id="btn-verify" type="button" class="gb-move-btn">VERIFY HMAC</button>
+                <button id="btn-new-round" type="button" class="gb-move-btn">NEW ROUND</button>
+            </div>
+        </div>
+        <div class="mb-1 text-break"><strong>HMAC:</strong> <span id="rev-hmac"></span></div>
+        <div class="mb-1 text-break"><strong>KEY:</strong> <span id="rev-key"></span></div>
+        <div class="mb-1 text-break"><strong>MSG:</strong> <span id="rev-msg"></span></div>
+        <div id="verify-result" class="mt-2"></div>
+    </div>
 </section>
 
 <!-- Rules Modal -->

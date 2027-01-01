@@ -15,11 +15,12 @@ body {
 }
 
 .gb-screen {
-    max-width: 760px;
+    width: 100%;
+    max-width: 960px;
     margin: 0 auto;
     background-color: var(--gb-bg);
     border: 4px solid var(--gb-ink);
-    padding: 18px;
+    padding: 20px;
     box-shadow: 0 0 0 4px var(--gb-light), 0 0 0 8px var(--gb-ink);
 }
 
@@ -78,8 +79,8 @@ body {
 
 .gb-hmac-badge {
     margin-top: 8px;
-    font-size: 8px;
-    word-break: break-all;
+    font-size: 7px;
+    white-space: nowrap;
     color: var(--gb-ink);
 }
 
@@ -167,4 +168,18 @@ body {
 
 .gb-draw {
     background-color: var(--gb-bg) !important;
+}
+
+main.container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 767px) {
+    .gb-hmac-badge {
+        white-space: normal;
+        word-break: break-all;
+    }
 }

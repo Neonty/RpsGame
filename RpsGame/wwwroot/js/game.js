@@ -5,31 +5,154 @@
     const btnFight = document.getElementById("btn-fight");
     const rulesModal = document.getElementById("rulesModal");
     const moveCountLabel = document.getElementById("move-count-label");
+    const hmacPreview = document.getElementById("hmac-preview");
+    const enemyHp = document.getElementById("enemy-hp");
+    const playerHp = document.getElementById("player-hp");
+
+    const verifyPanel = document.getElementById("verify-panel");
+    const revHmac = document.getElementById("rev-hmac");
+    const revKey = document.getElementById("rev-key");
+    const revMsg = document.getElementById("rev-msg");
+    const verifyResult = document.getElementById("verify-result");
+    const btnVerify = document.getElementById("btn-verify");
+    const btnNewRound = document.getElementById("btn-new-round");
 
     if (!dialogueText || !movePicker || !container || !btnFight || !rulesModal) return;
 
     const moves = window.RpsStorage.getMoves();
-    if (moveCountLabel) {
-        moveCountLabel.textContent = String(moves.length);
+    if (moveCountLabel) moveCountLabel.textContent = String(moves.length);
+
+    let currentRoundId = null;
+    let lastReveal = null;
+    let isBusy = false;
+
+    async function startNewRound() {
+        isBusy = true;
+        lastReveal = null;
+        if (verifyPanel) verifyPanel.classList.add("d-none");
+        if (verifyResult) verifyResult.textContent = "";
+        if (enemyHp) enemyHp.style.width = "100%";
+        if (playerHp) playerHp.style.width = "100%";
+        if (hmacPreview) hmacPreview.textContent = "COMMITTING...";
+        dialogueText.textContent = "A wild ROBOT appeared!";
+        movePicker.classList.add("d-none");
+
+        try {
+            const res = await fetch("/api/round/commit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ moves })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                dialogueText.textContent = data.error || "Could not start round.";
+                return;
+            }
+            currentRoundId = data.roundId;
+            if (hmacPreview) hmacPreview.textContent = data.hmac;
+        } catch {
+            dialogueText.textContent = "Network error starting round.";
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    async function playMove(userMove) {
+        if (isBusy || !currentRoundId) return;
+        isBusy = true;
+        movePicker.classList.add("d-none");
+        dialogueText.textContent = `You used ${userMove}!`;
+
+        try {
+            const res = await fetch("/api/round/reveal", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    roundId: currentRoundId,
+                    userMove,
+                    moves
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                dialogueText.textContent = data.error || "Round error. Starting new round...";
+                await startNewRound();
+                return;
+            }
+
+            currentRoundId = null;
+            lastReveal = data;
+
+            const outcomeLine =
+                data.result === "WIN" ? "YOU WIN!" :
+                    data.result === "LOSE" ? "YOU LOSE!" : "IT'S A DRAW!";
+
+            dialogueText.textContent = `You: ${data.userMove} | ROBOT: ${data.computerMove}. ${outcomeLine}`;
+
+            if (enemyHp && data.result === "WIN") enemyHp.style.width = "35%";
+            if (playerHp && data.result === "LOSE") playerHp.style.width = "35%";
+
+            if (verifyPanel && revHmac && revKey && revMsg) {
+                revHmac.textContent = data.hmac;
+                revKey.textContent = data.key;
+                revMsg.textContent = data.message;
+                verifyPanel.classList.remove("d-none");
+            }
+        } catch {
+            dialogueText.textContent = "Network error revealing round.";
+        } finally {
+            isBusy = false;
+        }
+    }
+
+    async function computeHmacSha256Hex(keyText, messageText) {
+        const encoder = new TextEncoder();
+        const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(keyText),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"]
+        );
+        const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(messageText));
+        return Array.from(new Uint8Array(signature))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
     }
 
     btnFight.addEventListener("click", () => {
+        if (isBusy) return;
+        if (!currentRoundId) {
+            dialogueText.textContent = "Press NEW ROUND first!";
+            return;
+        }
         dialogueText.textContent = "Choose your move:";
         movePicker.innerHTML = "";
-
         moves.forEach(move => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "gb-move-btn";
             btn.textContent = move;
-            btn.addEventListener("click", () => {
-                dialogueText.textContent = `You selected ${move}! (HMAC play comes in Step 3)`;
-            });
+            btn.addEventListener("click", () => playMove(move));
             movePicker.appendChild(btn);
         });
-
         movePicker.classList.remove("d-none");
     });
+
+    if (btnVerify) {
+        btnVerify.addEventListener("click", async () => {
+            if (!lastReveal || !verifyResult) return;
+            const computed = await computeHmacSha256Hex(lastReveal.key, lastReveal.message);
+            const isMatch = computed === lastReveal.hmac;
+            verifyResult.textContent = isMatch
+                ? `MATCH ✓ Computed: ${computed}`
+                : `MISMATCH ✗ Computed: ${computed}`;
+        });
+    }
+
+    if (btnNewRound) {
+        btnNewRound.addEventListener("click", startNewRound);
+    }
 
     rulesModal.addEventListener("show.bs.modal", () => {
         const n = moves.length;
@@ -47,10 +170,10 @@
         });
 
         const tbody = table.createTBody();
-        moves.forEach((rowMove, i) => {
+        moves.forEach((_, i) => {
             const tr = tbody.insertRow();
             const th = document.createElement("th");
-            th.textContent = rowMove;
+            th.textContent = moves[i];
             tr.appendChild(th);
 
             moves.forEach((_, j) => {
@@ -72,4 +195,6 @@
         container.innerHTML = "";
         container.appendChild(table);
     });
+
+    startNewRound();
 })();
