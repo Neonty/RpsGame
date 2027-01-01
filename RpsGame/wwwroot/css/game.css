@@ -1,5 +1,170 @@
-﻿body {
+﻿:root {
+    --gb-bg: #f4f4eb;
+    --gb-ink: #181818;
+    --gb-mid: #8b956d;
+    --gb-light: #c4cfa1;
+    --gb-hp-bg: #d9dfd0;
+}
+
+body {
     font-family: "Press Start 2P", monospace;
-    background-color: #f4f4eb;
-    color: #181818;
+    background-color: var(--gb-bg);
+    color: var(--gb-ink);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.gb-screen {
+    max-width: 760px;
+    margin: 0 auto;
+    background-color: var(--gb-bg);
+    border: 4px solid var(--gb-ink);
+    padding: 18px;
+    box-shadow: 0 0 0 4px var(--gb-light), 0 0 0 8px var(--gb-ink);
+}
+
+/* Status blocks with classic L-bracket underline */
+.gb-status {
+    position: relative;
+    padding: 6px 10px 10px;
+    border-bottom: 4px solid var(--gb-ink);
+}
+
+.gb-status-enemy {
+    border-left: 4px solid var(--gb-ink);
+}
+
+.gb-status-player {
+    border-right: 4px solid var(--gb-ink);
+}
+
+.gb-name {
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.gb-lvl {
+    font-size: 11px;
+}
+
+.gb-hp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 10px;
+}
+
+.gb-hp-bar {
+    flex: 1;
+    height: 12px;
+    border: 3px solid var(--gb-ink);
+    background: var(--gb-hp-bg);
+    overflow: hidden;
+}
+
+.gb-hp-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--gb-mid);
+    transition: width 0.35s steps(6);
+}
+
+.gb-sprite {
+    width: 120px;
+    height: 120px;
+    image-rendering: pixelated;
+}
+
+.gb-hmac-badge {
+    margin-top: 8px;
+    font-size: 8px;
+    word-break: break-all;
+    color: var(--gb-ink);
+}
+
+/* Classic double-border bottom dialogue & menu boxes */
+.gb-box {
+    border: 4px solid var(--gb-ink);
+    box-shadow: inset 0 0 0 2px var(--gb-bg), inset 0 0 0 5px var(--gb-ink);
+    padding: 14px 16px;
+    min-height: 138px;
+    background: var(--gb-bg);
+}
+
+.gb-menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    align-content: center;
+    height: 100%;
+}
+
+.gb-menu-btn,
+.gb-move-btn {
+    background: transparent;
+    border: 0;
+    padding: 4px 4px 4px 18px;
+    color: var(--gb-ink);
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+    text-decoration: none;
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+}
+
+    .gb-menu-btn::before,
+    .gb-move-btn::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .gb-menu-btn:hover::before,
+    .gb-menu-btn:focus::before,
+    .gb-move-btn:hover::before,
+    .gb-move-btn:focus::before {
+        content: "►";
+    }
+
+.gb-move-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.gb-modal .modal-content,
+.gb-offcanvas {
+    background: var(--gb-bg);
+    color: var(--gb-ink);
+    border: 4px solid var(--gb-ink);
+    border-radius: 0;
+}
+
+.gb-rules-table {
+    font-size: 9px;
+}
+
+    .gb-rules-table th,
+    .gb-rules-table td {
+        border: 2px solid var(--gb-ink);
+        padding: 6px;
+        text-align: center;
+    }
+
+.gb-win {
+    background-color: var(--gb-light) !important;
+}
+
+.gb-lose {
+    background-color: var(--gb-mid) !important;
+    color: var(--gb-bg);
+}
+
+.gb-draw {
+    background-color: var(--gb-bg) !important;
 }

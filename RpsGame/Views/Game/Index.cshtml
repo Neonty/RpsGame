@@ -2,6 +2,102 @@
     ViewData["Title"] = "Battle";
 }
 
-<div class="container py-4 text-center">
-    <p>A wild Robot appeared!</p>
+<section class="gb-screen">
+    <!-- Top row: Enemy robot info + sprite -->
+    <div class="row align-items-center mb-4">
+        <div class="col-7 col-sm-7">
+            <div class="gb-status gb-status-enemy">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <span class="gb-name">ROBOT</span>
+                    <span class="gb-lvl">:L10</span>
+                </div>
+                <div class="gb-hp-row">
+                    <span>HP:</span>
+                    <div class="gb-hp-bar">
+                        <div id="enemy-hp" class="gb-hp-fill"></div>
+                    </div>
+                </div>
+                <div class="gb-hmac-badge">
+                    HMAC: <span id="hmac-preview">READY (Step 3)</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-5 col-sm-5 text-end">
+            <img src="~/images/robot.svg" alt="Enemy Robot" class="gb-sprite" />
+        </div>
+    </div>
+
+    <!-- Middle row: Player sprite + status -->
+    <div class="row align-items-center mb-3">
+        <div class="col-5 col-sm-5 text-start">
+            <img src="~/images/player.svg" alt="Player" class="gb-sprite" />
+        </div>
+        <div class="col-7 col-sm-7">
+            <div class="gb-status gb-status-player">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <span class="gb-name">PLAYER</span>
+                    <span class="gb-lvl">:L25</span>
+                </div>
+                <div class="gb-hp-row">
+                    <span>HP:</span>
+                    <div class="gb-hp-bar">
+                        <div id="player-hp" class="gb-hp-fill"></div>
+                    </div>
+                </div>
+                <div class="text-end mt-1" style="font-size: 9px;">
+                    <span id="move-count-label">3</span> MOVES
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom split box: Dialogue/moves (left) + 2x2 retro menu (right) -->
+    <div class="row g-2">
+        <div class="col-12 col-md-7">
+            <div id="dialogue-box" class="gb-box">
+                <p id="dialogue-text" class="mb-2">A wild ROBOT appeared!</p>
+                <div id="move-picker" class="gb-move-grid d-none"></div>
+            </div>
+        </div>
+        <div class="col-12 col-md-5">
+            <div class="gb-box">
+                <div class="gb-menu-grid">
+                    <button id="btn-fight" type="button" class="gb-menu-btn">FIGHT</button>
+                    <button id="btn-rules" type="button" class="gb-menu-btn" data-bs-toggle="modal" data-bs-target="#rulesModal">RULES</button>
+                    <button id="btn-bot" type="button" class="gb-menu-btn" data-bs-toggle="offcanvas" data-bs-target="#botDrawer">AI BOT</button>
+                    <a asp-controller="Settings" asp-action="Index" class="gb-menu-btn">CONFIG</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rules Modal -->
+<div class="modal fade gb-modal" id="rulesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" style="font-size: 13px;">CURRENT RULES (ROW vs COL)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body table-responsive">
+                <div id="rules-container"></div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- AI Bot Offcanvas Shell -->
+<div class="offcanvas offcanvas-end gb-offcanvas" tabindex="-1" id="botDrawer">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" style="font-size: 12px;">AI HELP BOT</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p style="font-size: 9px;">Bot will connect in Step 5.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/game.js" asp-append-version="true"></script>
+}
