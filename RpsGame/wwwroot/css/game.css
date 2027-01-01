@@ -282,3 +282,34 @@ main.container {
     background: var(--gb-mid);
     color: var(--gb-bg);
 }
+
+.gb-bot-log {
+    border: 3px solid var(--gb-ink);
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 65vh;
+    font-size: 9px;
+    line-height: 1.7;
+}
+
+.gb-bot-msg {
+    padding: 8px;
+    border: 2px solid var(--gb-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.gb-bot-msg-user {
+    background: var(--gb-light);
+    align-self: flex-end;
+    max-width: 90%;
+}
+
+.gb-bot-msg-ai {
+    background: var(--gb-bg);
+    align-self: flex-start;
+    max-width: 95%;
+}

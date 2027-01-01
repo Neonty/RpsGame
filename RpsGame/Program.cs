@@ -5,6 +5,10 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<RpsGame.Services.RoundStore>();
+builder.Services.AddHttpClient<RpsGame.Services.AiBotService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
 
 var app = builder.Build();
 

@@ -88,7 +88,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h5 class="modal-title" style="font-size: 13px;">CURRENT RULES (ROW vs COL)</h5>
+                <h5 class="modal-title" style="font-size: 13px;">CURRENT RULES</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body table-responsive">
@@ -98,17 +98,24 @@
     </div>
 </div>
 
-<!-- AI Bot Offcanvas Shell -->
+<!-- AI Bot Offcanvas -->
 <div class="offcanvas offcanvas-end gb-offcanvas" tabindex="-1" id="botDrawer">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title" style="font-size: 12px;">AI HELP BOT</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-    <div class="offcanvas-body">
-        <p style="font-size: 9px;">Bot will connect in Step 5.</p>
+    <div class="offcanvas-body d-flex flex-column gap-2">
+        <div id="bot-messages" class="gb-bot-log flex-grow-1">
+            <div class="gb-bot-msg gb-bot-msg-ai">Ask me about the current moves, rules, or best strategy!</div>
+        </div>
+        <form id="bot-form" class="d-flex gap-2">
+            <input id="bot-input" type="text" class="gb-move-input" maxlength="500" placeholder="Ask a question..." autocomplete="off" />
+            <button id="bot-send" type="submit" class="gb-btn-retro gb-btn-primary-retro">ASK</button>
+        </form>
     </div>
 </div>
 
 @section Scripts {
     <script src="~/js/game.js" asp-append-version="true"></script>
+    <script src="~/js/bot.js" asp-append-version="true"></script>
 }
