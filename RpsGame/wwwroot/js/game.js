@@ -9,6 +9,15 @@
     const enemyHp = document.getElementById("enemy-hp");
     const playerHp = document.getElementById("player-hp");
 
+    const MAX_HP = 2;
+    let enemyHpValue = MAX_HP;
+    let playerHpValue = MAX_HP;
+
+    function updateHpUi() {
+        if (enemyHp) enemyHp.style.width = `${(enemyHpValue / MAX_HP) * 100}%`;
+        if (playerHp) playerHp.style.width = `${(playerHpValue / MAX_HP) * 100}%`;
+    }
+
     const verifyPanel = document.getElementById("verify-panel");
     const revHmac = document.getElementById("rev-hmac");
     const revKey = document.getElementById("rev-key");
@@ -31,8 +40,12 @@
         lastReveal = null;
         if (verifyPanel) verifyPanel.classList.add("d-none");
         if (verifyResult) verifyResult.textContent = "";
-        if (enemyHp) enemyHp.style.width = "100%";
-        if (playerHp) playerHp.style.width = "100%";
+        if (enemyHpValue === 0 || playerHpValue === 0) {
+            enemyHpValue = MAX_HP;
+            playerHpValue = MAX_HP;
+        }
+        updateHpUi();
+        if (btnNewRound) btnNewRound.textContent = "NEW ROUND";
         if (hmacPreview) hmacPreview.textContent = "COMMITTING...";
         dialogueText.textContent = "A wild ROBOT appeared!";
         movePicker.classList.add("d-none");
@@ -83,14 +96,28 @@
             currentRoundId = null;
             lastReveal = data;
 
+            if (data.result === "WIN") {
+                enemyHpValue = Math.max(0, enemyHpValue - 1);
+            } else if (data.result === "LOSE") {
+                playerHpValue = Math.max(0, playerHpValue - 1);
+            }
+            updateHpUi();
+
             const outcomeLine =
                 data.result === "WIN" ? "YOU WIN!" :
                     data.result === "LOSE" ? "YOU LOSE!" : "IT'S A DRAW!";
 
-            dialogueText.textContent = `You: ${data.userMove} | ROBOT: ${data.computerMove}. ${outcomeLine}`;
+            let battleLine = `You: ${data.userMove} | ROBOT: ${data.computerMove}. ${outcomeLine}`;
 
-            if (enemyHp && data.result === "WIN") enemyHp.style.width = "35%";
-            if (playerHp && data.result === "LOSE") playerHp.style.width = "35%";
+            if (enemyHpValue === 0) {
+                battleLine += " ROBOT fainted!";
+                if (btnNewRound) btnNewRound.textContent = "NEW BATTLE";
+            } else if (playerHpValue === 0) {
+                battleLine += " PLAYER fainted!";
+                if (btnNewRound) btnNewRound.textContent = "NEW BATTLE";
+            }
+
+            dialogueText.textContent = battleLine;
 
             if (verifyPanel && revHmac && revKey && revMsg) {
                 revHmac.textContent = data.hmac;
